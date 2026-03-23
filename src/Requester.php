@@ -18,13 +18,15 @@ class Requester
     private $userPassword;
     private $isTest;
     private $debug;
+    private $timeout;
 
-    function __construct($userMail, $userPassword,$isTest,$debug=false)
+    function __construct($userMail, $userPassword, $isTest, $debug = false, $timeout = 0)
     {
         $this->userMail = $userMail;
         $this->userPassword = $userPassword;
         $this->isTest = $isTest;
         $this->debug = $debug;
+        $this->timeout = $timeout;
     }
 
     /** 
@@ -37,7 +39,7 @@ class Requester
     {
         $client = $this->getClient();
         $request = new \xmlrpcmsg('requester.requestTransaction', [$transactionRequest->buildRpcValues()]);
-        $response = &$client->send($request);
+        $response = &$client->send($request, $this->timeout);
 
         if (!$response->faultCode()) {
             return new TransactionResponse($response->value());
@@ -61,7 +63,7 @@ class Requester
     {
         $client = $this->getClient();
         $request = new \xmlrpcmsg('requester.getDocumentsByCustomId', [new \xmlrpcval($customId, 'string')]);
-        $response = &$client->send($request);
+        $response = &$client->send($request, $this->timeout);
 
         if (!$response->faultCode()) {
             $nbDocuments = $response->value()->arraysize();
@@ -86,7 +88,7 @@ class Requester
     {
         $client = $this->getClient();
         $request = new \xmlrpcmsg('requester.getDocuments', [new \xmlrpcval($transactionId, 'string')]);
-        $response = &$client->send($request);
+        $response = &$client->send($request, $this->timeout);
 
         if (!$response->faultCode()) {
             $nbDocuments = $response->value()->arraysize();
@@ -112,7 +114,7 @@ class Requester
     {
         $client = $this->getClient();
         $request = new \xmlrpcmsg('requester.getTransactionInfo', [new \xmlrpcval($transactionId, 'string')]);
-        $response = &$client->send($request);
+        $response = &$client->send($request, $this->timeout);
 
         if (!$response->faultCode()) {
             return new TransactionInfo($response->value());
@@ -137,7 +139,7 @@ class Requester
     {
         $client = $this->getClient();
         $request = new \xmlrpcmsg('requester.cancelTransaction', [new \xmlrpcval($transactionId, 'string')]);
-        $response = &$client->send($request);
+        $response = &$client->send($request, $this->timeout);
 
         if (!$response->faultCode()) {
             return true;
